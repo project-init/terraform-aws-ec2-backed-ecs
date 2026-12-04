@@ -31,6 +31,17 @@ variable "instance_type" {
   description = "The instance type to use for the instances in the cluster."
 }
 
+variable "root_volume_size" {
+  type        = number
+  default     = null
+  description = "The size, in GB, of each instance's gp3 root volume, which holds the images and containers its tasks run. Leave it null to keep the AMI's size, 30 GB for the ECS-optimized Amazon Linux 2023 AMI."
+
+  validation {
+    condition     = var.root_volume_size == null || try(var.root_volume_size >= 30 && floor(var.root_volume_size) == var.root_volume_size, false)
+    error_message = "root_volume_size must be a whole number of GB, at least 30, the AMI's own size."
+  }
+}
+
 variable "minimum_asg_size" {
   type        = number
   default     = 1

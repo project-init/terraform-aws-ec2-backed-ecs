@@ -9,6 +9,17 @@ data "aws_ssm_parameter" "ecs_node_ami" {
   name = "/aws/service/ecs/optimized-ami/amazon-linux-2023/arm64/recommended/image_id"
 }
 
+# The AMI's root device name, so a root_volume_size resizes the device the AMI boots from. Read only when one is set.
+data "aws_ami" "ecs_node" {
+  count  = var.root_volume_size == null ? 0 : 1
+  owners = ["amazon"]
+
+  filter {
+    name   = "image-id"
+    values = [data.aws_ssm_parameter.ecs_node_ami.value]
+  }
+}
+
 resource "aws_launch_template" "ec2" {
   name_prefix            = "${local.ecs_cluster_full_name}-"
   image_id               = data.aws_ssm_parameter.ecs_node_ami.value
@@ -17,6 +28,21 @@ resource "aws_launch_template" "ec2" {
 
   iam_instance_profile { arn = aws_iam_instance_profile.ecs_node.arn }
   monitoring { enabled = true }
+
+  # Without a root_volume_size, the instances keep the AMI's root volume.
+  dynamic "block_device_mappings" {
+    for_each = data.aws_ami.ecs_node
+    content {
+      device_name = block_device_mappings.value.root_device_name
+
+      ebs {
+        volume_size           = var.root_volume_size
+        volume_type           = "gp3"
+        encrypted             = true
+        delete_on_termination = true
+      }
+    }
+  }
 
   user_data = base64encode(<<-EOF
       #!/bin/bash
