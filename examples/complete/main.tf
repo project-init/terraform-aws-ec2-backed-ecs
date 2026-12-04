@@ -9,6 +9,7 @@ module "ecs_cluster" {
   subnets                 = ["subnet-1", "subnet-2"]
 
   instance_type    = "c7g.xlarge"
+  root_volume_size = 50
   minimum_asg_size = 1
   maximum_asg_size = 3
 }

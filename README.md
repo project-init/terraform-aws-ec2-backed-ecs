@@ -48,6 +48,7 @@ Check our [Examples](examples) for full usage information.
 | [aws_iam_role_policy_attachment.ec2](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/iam_role_policy_attachment) | resource |
 | [aws_launch_template.ec2](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/launch_template) | resource |
 | [aws_security_group.ecs_node_sg](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/security_group) | resource |
+| [aws_ami.ecs_node](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/data-sources/ami) | data source |
 | [aws_iam_policy_document.ec2](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/data-sources/iam_policy_document) | data source |
 | [aws_ssm_parameter.ecs_node_ami](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/data-sources/ssm_parameter) | data source |
 
@@ -62,6 +63,7 @@ Check our [Examples](examples) for full usage information.
 | <a name="input_maximum_asg_size"></a> [maximum\_asg\_size](#input\_maximum\_asg\_size) | The maximum number of ecs instances to have in the cluster. | `number` | `1` | no |
 | <a name="input_minimum_asg_size"></a> [minimum\_asg\_size](#input\_minimum\_asg\_size) | The minimum number of ec2 instances to have in the cluster. | `number` | `1` | no |
 | <a name="input_name"></a> [name](#input\_name) | The cluster's name. The cluster, its capacity provider, and its EC2 resources are named <environment>-<name>, so a second cluster in the same account needs its own name. | `string` | `"ecs-cluster"` | no |
+| <a name="input_root_volume_size"></a> [root\_volume\_size](#input\_root\_volume\_size) | The size, in GB, of each instance's gp3 root volume, which holds the images and containers its tasks run. Leave it null to keep the AMI's size, 30 GB for the ECS-optimized Amazon Linux 2023 AMI. | `number` | `null` | no |
 | <a name="input_subnets"></a> [subnets](#input\_subnets) | The subnets the cluster will go in to. | `list(string)` | n/a | yes |
 | <a name="input_vpc_id"></a> [vpc\_id](#input\_vpc\_id) | The VPC ID. | `string` | n/a | yes |
 
