@@ -1,5 +1,5 @@
 locals {
-  ecs_cluster_name      = "ecs-cluster"
+  ecs_cluster_name      = var.name
   ecs_cluster_full_name = "${var.environment}-${local.ecs_cluster_name}"
 }
 
@@ -113,10 +113,18 @@ module "ecs_cluster" {
   context = module.label.context
 }
 
-# This is used to enable more ENIs to exist on an instance.
+# This is used to enable more ENIs to exist on an instance. It is an account-wide default, so only one cluster per
+# account should manage it.
 resource "aws_ecs_account_setting_default" "vpcTrunking" {
+  count = var.manage_account_settings ? 1 : 0
+
   name  = "awsvpcTrunking"
   value = "enabled"
+}
+
+moved {
+  from = aws_ecs_account_setting_default.vpcTrunking
+  to   = aws_ecs_account_setting_default.vpcTrunking[0]
 }
 
 resource "aws_ecs_capacity_provider" "ecs" {

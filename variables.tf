@@ -3,6 +3,18 @@ variable "environment" {
   description = "The name of the environment to produce the cluster in."
 }
 
+variable "name" {
+  type        = string
+  default     = "ecs-cluster"
+  description = "The cluster's name. The cluster, its capacity provider, and its EC2 resources are named <environment>-<name>, so a second cluster in the same account needs its own name."
+}
+
+variable "manage_account_settings" {
+  type        = bool
+  default     = false
+  description = "Whether this cluster manages the account-wide ECS default that enables awsvpcTrunking. Set it to false on every cluster in an account but one, so only one state owns the setting."
+}
+
 variable "vpc_id" {
   type        = string
   description = "The VPC ID."

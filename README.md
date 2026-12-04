@@ -18,27 +18,27 @@ Check our [Examples](examples) for full usage information.
 ## Requirements
 
 | Name | Version |
-|------|---------|
+| ---- | ------- |
 | <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.0.0 |
 | <a name="requirement_aws"></a> [aws](#requirement\_aws) | >= 5.81.0 |
 
 ## Providers
 
 | Name | Version |
-|------|---------|
+| ---- | ------- |
 | <a name="provider_aws"></a> [aws](#provider\_aws) | >= 5.81.0 |
 
 ## Modules
 
 | Name | Source | Version |
-|------|--------|---------|
+| ---- | ------ | ------- |
 | <a name="module_ecs_cluster"></a> [ecs\_cluster](#module\_ecs\_cluster) | cloudposse/ecs-cluster/aws | 2.0.0 |
 | <a name="module_label"></a> [label](#module\_label) | cloudposse/label/null | 0.25.0 |
 
 ## Resources
 
 | Name | Type |
-|------|------|
+| ---- | ---- |
 | [aws_autoscaling_group.ec2](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/autoscaling_group) | resource |
 | [aws_ecs_account_setting_default.vpcTrunking](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/ecs_account_setting_default) | resource |
 | [aws_ecs_capacity_provider.ecs](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/ecs_capacity_provider) | resource |
@@ -54,19 +54,21 @@ Check our [Examples](examples) for full usage information.
 ## Inputs
 
 | Name | Description | Type | Default | Required |
-|------|-------------|------|---------|:--------:|
+| ---- | ----------- | ---- | ------- | :------: |
 | <a name="input_container_insights_mode"></a> [container\_insights\_mode](#input\_container\_insights\_mode) | Level of container insights to have. | `string` | `"disabled"` | no |
 | <a name="input_environment"></a> [environment](#input\_environment) | The name of the environment to produce the cluster in. | `string` | n/a | yes |
 | <a name="input_instance_type"></a> [instance\_type](#input\_instance\_type) | The instance type to use for the instances in the cluster. | `string` | `"c7g.medium"` | no |
+| <a name="input_manage_account_settings"></a> [manage\_account\_settings](#input\_manage\_account\_settings) | Whether this cluster manages the account-wide ECS default that enables awsvpcTrunking. Set it to false on every cluster in an account but one, so only one state owns the setting. | `bool` | `false` | no |
 | <a name="input_maximum_asg_size"></a> [maximum\_asg\_size](#input\_maximum\_asg\_size) | The maximum number of ecs instances to have in the cluster. | `number` | `1` | no |
 | <a name="input_minimum_asg_size"></a> [minimum\_asg\_size](#input\_minimum\_asg\_size) | The minimum number of ec2 instances to have in the cluster. | `number` | `1` | no |
+| <a name="input_name"></a> [name](#input\_name) | The cluster's name. The cluster, its capacity provider, and its EC2 resources are named <environment>-<name>, so a second cluster in the same account needs its own name. | `string` | `"ecs-cluster"` | no |
 | <a name="input_subnets"></a> [subnets](#input\_subnets) | The subnets the cluster will go in to. | `list(string)` | n/a | yes |
 | <a name="input_vpc_id"></a> [vpc\_id](#input\_vpc\_id) | The VPC ID. | `string` | n/a | yes |
 
 ## Outputs
 
 | Name | Description |
-|------|-------------|
+| ---- | ----------- |
 | <a name="output_ecs_cluster_arn"></a> [ecs\_cluster\_arn](#output\_ecs\_cluster\_arn) | ECS cluster ARN |
 | <a name="output_ecs_cluster_capacity_provider"></a> [ecs\_cluster\_capacity\_provider](#output\_ecs\_cluster\_capacity\_provider) | Name of the Capacity Provider for the ECS Cluster. |
 | <a name="output_ecs_cluster_id"></a> [ecs\_cluster\_id](#output\_ecs\_cluster\_id) | ECS cluster id |
