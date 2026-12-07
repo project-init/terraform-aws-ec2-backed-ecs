@@ -24,3 +24,19 @@ module "second_ecs_cluster" {
   vpc_id      = "vpc-id"
   subnets     = ["subnet-1", "subnet-2"]
 }
+
+# A cluster that runs no instances while no task needs one. ECS adds an instance for each task that needs one and
+# removes only instances that run no tasks.
+module "scale_to_zero_ecs_cluster" {
+  source = "project-init/ec2-backed-ecs/aws"
+  # version = "vX.X.X"
+
+  environment = "staging"
+  name        = "workers"
+  vpc_id      = "vpc-id"
+  subnets     = ["subnet-1", "subnet-2"]
+
+  minimum_asg_size               = 0
+  maximum_asg_size               = 3
+  managed_termination_protection = true
+}

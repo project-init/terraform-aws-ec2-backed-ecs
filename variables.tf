@@ -45,13 +45,30 @@ variable "root_volume_size" {
 variable "minimum_asg_size" {
   type        = number
   default     = 1
-  description = "The minimum number of ec2 instances to have in the cluster."
+  description = "The minimum number of ec2 instances to have in the cluster. Set 0 to let ECS managed scaling remove every instance while no task needs one."
+
+  validation {
+    condition     = floor(var.minimum_asg_size) == var.minimum_asg_size && var.minimum_asg_size >= 0
+    error_message = "minimum_asg_size must be a whole number, at least 0."
+  }
 }
 
 variable "maximum_asg_size" {
   type        = number
   default     = 1
   description = "The maximum number of ecs instances to have in the cluster."
+
+  validation {
+    condition     = floor(var.maximum_asg_size) == var.maximum_asg_size && var.maximum_asg_size >= 0
+    error_message = "maximum_asg_size must be a whole number, at least 0."
+  }
+}
+
+variable "managed_termination_protection" {
+  type        = bool
+  default     = false
+  nullable    = false
+  description = "Whether ECS keeps the Auto Scaling group from terminating an instance that runs tasks. When true, the group protects every instance it launches from scale-in, and ECS lifts the protection only from instances that run no tasks, so a scale-in removes only empty instances. Set it when tasks scale in and out on their own, such as workers that scale on a queue, so one task's scale-in never stops another's instance."
 }
 
 variable "container_insights_mode" {

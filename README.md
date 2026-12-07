@@ -9,6 +9,30 @@
 
 Check our [Examples](examples) for full usage information.
 
+### Scaling to zero instances
+
+ECS managed scaling adds an instance when a task needs one and removes
+instances that run no tasks, down to `minimum_asg_size`. Set it to 0 to run no
+instances while no task needs one:
+
+```hcl
+minimum_asg_size               = 0
+maximum_asg_size               = 3
+managed_termination_protection = true
+```
+
+Without `managed_termination_protection`, the Auto Scaling group chooses which
+instance to terminate on a scale-in, and may pick one that runs a task while
+another sits empty. That happens whenever services scale in on their own, such
+as workers that scale on a queue. With it, the group protects every instance it
+launches from scale-in, and ECS lifts the protection only from instances that
+run no tasks, so a scale-in removes only empty instances. Instances that are
+already running when you turn it on get ECS's protection once they run a task.
+
+A protected instance blocks the group from terminating it. To destroy the
+cluster, first stop its services, or set `managed_termination_protection =
+false` and apply.
+
 ## Useful Docs
 
 * [Code of Conduct](./CODE_OF_CONDUCT.md)
@@ -60,8 +84,9 @@ Check our [Examples](examples) for full usage information.
 | <a name="input_environment"></a> [environment](#input\_environment) | The name of the environment to produce the cluster in. | `string` | n/a | yes |
 | <a name="input_instance_type"></a> [instance\_type](#input\_instance\_type) | The instance type to use for the instances in the cluster. | `string` | `"c7g.medium"` | no |
 | <a name="input_manage_account_settings"></a> [manage\_account\_settings](#input\_manage\_account\_settings) | Whether this cluster manages the account-wide ECS default that enables awsvpcTrunking. Set it to false on every cluster in an account but one, so only one state owns the setting. | `bool` | `false` | no |
+| <a name="input_managed_termination_protection"></a> [managed\_termination\_protection](#input\_managed\_termination\_protection) | Whether ECS keeps the Auto Scaling group from terminating an instance that runs tasks. When true, the group protects every instance it launches from scale-in, and ECS lifts the protection only from instances that run no tasks, so a scale-in removes only empty instances. Set it when tasks scale in and out on their own, such as workers that scale on a queue, so one task's scale-in never stops another's instance. | `bool` | `false` | no |
 | <a name="input_maximum_asg_size"></a> [maximum\_asg\_size](#input\_maximum\_asg\_size) | The maximum number of ecs instances to have in the cluster. | `number` | `1` | no |
-| <a name="input_minimum_asg_size"></a> [minimum\_asg\_size](#input\_minimum\_asg\_size) | The minimum number of ec2 instances to have in the cluster. | `number` | `1` | no |
+| <a name="input_minimum_asg_size"></a> [minimum\_asg\_size](#input\_minimum\_asg\_size) | The minimum number of ec2 instances to have in the cluster. Set 0 to let ECS managed scaling remove every instance while no task needs one. | `number` | `1` | no |
 | <a name="input_name"></a> [name](#input\_name) | The cluster's name. The cluster, its capacity provider, and its EC2 resources are named <environment>-<name>, so a second cluster in the same account needs its own name. | `string` | `"ecs-cluster"` | no |
 | <a name="input_root_volume_size"></a> [root\_volume\_size](#input\_root\_volume\_size) | The size, in GB, of each instance's gp3 root volume, which holds the images and containers its tasks run. Leave it null to keep the AMI's size, 30 GB for the ECS-optimized Amazon Linux 2023 AMI. | `number` | `null` | no |
 | <a name="input_subnets"></a> [subnets](#input\_subnets) | The subnets the cluster will go in to. | `list(string)` | n/a | yes |
