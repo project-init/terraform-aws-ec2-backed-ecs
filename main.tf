@@ -59,7 +59,9 @@ resource "aws_autoscaling_group" "ec2" {
   max_size                  = var.maximum_asg_size
   health_check_grace_period = 0
   health_check_type         = "EC2"
-  protect_from_scale_in     = false
+  # Managed termination protection needs every instance protected from scale-in; ECS then lifts the protection from
+  # the instances that run no tasks.
+  protect_from_scale_in = var.managed_termination_protection
 
   launch_template {
     id      = aws_launch_template.ec2.id
@@ -158,7 +160,7 @@ resource "aws_ecs_capacity_provider" "ecs" {
 
   auto_scaling_group_provider {
     auto_scaling_group_arn         = aws_autoscaling_group.ec2.arn
-    managed_termination_protection = "DISABLED"
+    managed_termination_protection = var.managed_termination_protection ? "ENABLED" : "DISABLED"
 
     managed_scaling {
       maximum_scaling_step_size = 2
